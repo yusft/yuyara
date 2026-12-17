@@ -1,0 +1,53 @@
+[
+  {
+    "id": "php-webshell",
+    "title": "PHP web shell izi",
+    "severity": "high",
+    "strings": {
+      "$php": {"text": "<?php", "nocase": true},
+      "$exec": {"regex": "(system|passthru|shell_exec|exec|popen|proc_open|assert|eval)\\s*\\(\\s*\\$_(GET|POST|REQUEST|COOKIE)", "nocase": true},
+      "$obf": {"regex": "eval\\s*\\(\\s*(base64_decode|gzinflate|gzuncompress|str_rot13)\\s*\\(", "nocase": true}
+    },
+    "condition": "$php and ($exec or $obf)"
+  },
+  {
+    "id": "ps-download-cradle",
+    "title": "PowerShell indir-ve-çalıştır",
+    "severity": "high",
+    "strings": {
+      "$iex": {"regex": "\\b(iex|invoke-expression)\\b", "nocase": true},
+      "$dl": {"regex": "(downloadstring|downloadfile|invoke-webrequest|\\biwr\\s|net\\.webclient|start-bitstransfer)", "nocase": true}
+    },
+    "condition": "$iex and $dl"
+  },
+  {
+    "id": "ps-encoded",
+    "title": "Gizlenmiş (encoded) PowerShell komutu",
+    "severity": "medium",
+    "strings": {
+      "$enc": {"regex": "powershell(\\.exe)?[^\\r\\n]{0,80}\\s-e(nc|ncodedcommand)?\\s+[a-z0-9+/=]{40,}", "nocase": true}
+    }
+  },
+  {
+    "id": "reverse-shell",
+    "title": "Ters kabuk (reverse shell) komutu",
+    "severity": "high",
+    "strings": {
+      "$bash": {"regex": "bash\\s+-i\\s*>&\\s*/dev/tcp/"},
+      "$nc": {"regex": "\\bnc(at)?\\s+(-\\w+\\s+)*-[ec]\\s+/bin/(ba)?sh"},
+      "$py": {"regex": "socket\\.socket\\(.{0,200}\\.connect\\(.{0,200}(subprocess|pty\\.spawn|os\\.dup2)"},
+      "$ps": {"regex": "new-object\\s+(system\\.)?net\\.sockets\\.tcpclient", "nocase": true}
+    },
+    "condition": "any of them"
+  },
+  {
+    "id": "office-macro-autoexec",
+    "title": "Otomatik çalışan makro + komut",
+    "severity": "medium",
+    "strings": {
+      "$auto": {"regex": "(autoopen|document_open|workbook_open|auto_open)", "nocase": true},
+      "$exec": {"regex": "(shell\\s*\\(|wscript\\.shell|urldownloadtofile|createobject\\s*\\()", "nocase": true}
+    },
+    "condition": "$auto and $exec"
+  }
+]

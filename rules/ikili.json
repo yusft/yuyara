@@ -1,0 +1,46 @@
+[
+  {
+    "id": "mimikatz",
+    "title": "Mimikatz parola dökme aracı",
+    "severity": "high",
+    "strings": {
+      "$s1": {"text": "sekurlsa::", "nocase": true},
+      "$s2": {"text": "lsadump::", "nocase": true},
+      "$s3": {"text": "gentilkiwi", "nocase": true},
+      "$w1": {"text": "sekurlsa", "wide": true, "nocase": true},
+      "$w2": {"text": "mimikatz", "wide": true, "nocase": true}
+    },
+    "condition": "2 of them"
+  },
+  {
+    "id": "upx-packed",
+    "title": "UPX ile paketlenmiş çalıştırılabilir",
+    "severity": "low",
+    "strings": {
+      "$mz": {"hex": "4D 5A", "offset": 0},
+      "$upx0": {"text": "UPX0"},
+      "$upx1": {"text": "UPX1"}
+    },
+    "condition": "$mz and ($upx0 or $upx1)"
+  },
+  {
+    "id": "pe-high-entropy",
+    "title": "Yüksek entropili PE (şifreli/paketlenmiş olabilir)",
+    "severity": "medium",
+    "strings": {"$mz": {"hex": "4D 5A", "offset": 0}},
+    "condition": "$mz",
+    "entropy_min": 7.2
+  },
+  {
+    "id": "crypto-miner",
+    "title": "Kripto madenci izi",
+    "severity": "medium",
+    "strings": {
+      "$pool": {"regex": "stratum\\+(tcp|ssl)://", "nocase": true},
+      "$xmrig": {"text": "xmrig", "nocase": true},
+      "$algo": {"regex": "cryptonight|randomx", "nocase": true},
+      "$donate": {"text": "--donate-level"}
+    },
+    "condition": "$pool or 2 of ($xmrig, $algo, $donate)"
+  }
+]
